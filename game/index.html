@@ -1,60 +1,86 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="First Cast — a dawn fishing game: twenty casts, one dock, a catch log and a dock shop.">
 <title>First Cast — a dawn fishing game</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main id="wrap">
   <section id="stage">
-    <canvas id="lake" width="960" height="600" aria-label="First Cast fishing lake: dawn water, a dock, a rod and a bobber"></canvas>
-    <div id="overlay">
+    <canvas id="lake" width="960" height="600" aria-label="A lake at dawn with a fisher on a wooden dock"></canvas>
+    <div id="toast" role="status" aria-live="polite"></div>
+
+    <div id="titleCard" class="overlay">
+      <p class="kicker">twenty casts · one quiet lake</p>
       <h1>First Cast</h1>
-      <p class="tag">One dawn, one dock, twenty casts.<br>
-      Cast far, watch the bobber, strike on the bite,<br>
-      then reel the fish in without snapping the line.</p>
-      <button id="startBtn" type="button">Cast off at dawn</button>
-      <p class="keys">Hold <b>Space</b> / mouse to charge the cast, release to throw.<br>
-      Press again the instant the bobber dips. Hold to reel, ease off in the red.<br>
-      <b>P</b> pause · <b>R</b> new dawn · <b>M</b> sound</p>
+      <p class="tagline">The sun is barely up and the fish are hungry.
+        Land <strong>300 coins</strong> worth of catch before your twenty casts run out.</p>
+      <button id="startBtn" type="button">Cast off</button>
+      <p class="controls">
+        Hold <kbd>Space</kbd> or the mouse to charge, release to throw.<br>
+        Strike when the bobber dips — then hold to reel, ease off before the line snaps.<br>
+        <kbd>P</kbd> pause · <kbd>R</kbd> new dawn · <kbd>M</kbd> sound
+      </p>
     </div>
-    <div id="toast" hidden role="status"></div>
+
+    <div id="endCard" class="overlay hidden">
+      <p class="kicker">the light has changed</p>
+      <h2 id="endTitle">Dusk already?</h2>
+      <p id="endText" class="tagline"></p>
+      <button id="againBtn" type="button">Fish another dawn</button>
+      <p class="controls">or press <kbd>Enter</kbd></p>
+    </div>
+
+    <div id="pauseCard" class="overlay hidden">
+      <h2>Paused</h2>
+      <p class="tagline">The lake waits. Press <kbd>P</kbd> to keep fishing.</p>
+    </div>
   </section>
+
   <aside id="panel">
     <header>
       <h2>First Cast</h2>
-      <div id="hud">
-        <span id="hudCasts">Casts 20</span>
-        <span id="hudCoins">Coins 0</span>
-        <span id="hudCaught">Caught 0</span>
-      </div>
-      <div id="goal">Goal: earn 300 coins before the casts run out.</div>
-      <div id="meterWrap" hidden>
-        <label id="meterLabel" for="meter">Cast power</label>
-        <div id="meter"><div id="meterFill"></div><div id="meterZone"></div></div>
-      </div>
-      <div id="hint">Hold Space or the mouse to charge your cast.</div>
-      <div class="row">
-        <button id="pauseBtn" type="button">Pause (P)</button>
-        <button id="restartBtn" type="button">New dawn (R)</button>
-        <button id="soundBtn" type="button">Sound (M)</button>
-      </div>
+      <p id="hint">Press Enter, or the button, to begin.</p>
     </header>
+
+    <dl id="hud">
+      <div><dt>Casts left</dt><dd id="hudCasts">20</dd></div>
+      <div><dt>Coins</dt><dd id="hudCoins">0</dd></div>
+      <div><dt>Caught</dt><dd id="hudCaught">0</dd></div>
+    </dl>
+    <p id="worth">Day's worth <strong id="worthVal">0</strong> / 300 coins</p>
+    <div id="worthBar"><span id="worthFill"></span></div>
+
+    <section class="meterBox">
+      <div class="meterHead"><span>Cast power</span><span id="powerLabel">—</span></div>
+      <div id="powerMeter" class="meter"><span id="sweetZone"></span><span id="powerFill"></span></div>
+      <p class="meterNote">Farther casts reach deeper, richer water.</p>
+    </section>
+
+    <section class="meterBox">
+      <div class="meterHead"><span>Line tension</span><span id="tensionLabel">slack</span></div>
+      <div id="tensionMeter" class="meter"><span id="dangerZone"></span><span id="tensionFill"></span></div>
+      <p class="meterNote">Hold to reel in. Let go before it snaps.</p>
+    </section>
+
+    <section id="shop">
+      <h3>Dock shop</h3>
+      <button id="sellBtn" type="button">Sell all fish <span id="sellVal"></span></button>
+      <button id="baitBtn" type="button">Sweet bait — 40c <small>· rarer, quicker bites</small></button>
+      <button id="rodBtn" type="button">Willow rod — 90c <small>· slower tension</small></button>
+    </section>
+
     <section id="logBox">
       <h3>Catch log</h3>
-      <ul id="log"><li class="empty">Nothing yet — the water is waiting.</li></ul>
-      <div id="logTotal">Day's worth so far: 0 coins</div>
+      <ul id="log"><li class="empty">Nothing in the basket yet.</li></ul>
     </section>
-    <section id="shopBox">
-      <h3>Dock shop</h3>
-      <button id="sellBtn" type="button">Sell all fish</button>
-      <button id="baitBtn" type="button">Sweet bait — 40c (rarer fish)</button>
-      <button id="rodBtn" type="button">Willow rod — 90c (stronger line)</button>
-      <p id="shopNote">Sell your catch, then spend coins on bait and a stronger rod. Farther casts reach deeper, richer water.</p>
-    </section>
+
+    <footer>
+      <button id="soundBtn" type="button">Sound: on</button>
+      <button id="restartBtn" type="button">New dawn (R)</button>
+    </footer>
   </aside>
 </main>
 <script src="app.js"></script>

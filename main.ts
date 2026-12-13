@@ -1,50 +1,58 @@
-// First Cast — packager.
-// Hands the game in: copies game/ and screenshots/ from beside this file to
-// /output and writes /output/dossier.json with buildDossier from the kit's
-// vendored library (vendor/makefun-game.ts, copied unchanged), exactly as
-// the kit starter does. Deterministic: no clock reads, no randomness, no
-// network. Run twice and the bytes match.
+// First Cast — a dawn fishing game.
 //
-// Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
-//   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
+// Twenty casts on a quiet lake at sunrise: charge the cast, watch the
+// bobber, strike when it dips, then play the tension meter to land the
+// fish. Sell the basket at the dock shop, buy sweet bait or a willow rod,
+// and try to finish the dawn with 300 coins of catch. The game itself is
+// plain static files in game/ (canvas art, WebAudio beeps, no assets, no
+// network); this file is only the packager.
 //
-// The game itself lives in game/ as static files (index.html + app.js +
-// style.css) and plays in a desktop browser with no network requests:
-// a dawn lake and dock, hold-to-charge casts (farther = deeper, richer
-// water), a bobber you strike on the bite, a tension meter you fight
-// without snapping the line, 20 casts against a 300-coin goal, 7 species
-// from Dawn Minnow to Golden Koi, a catch log that counts every fish,
-// and a dock shop (sell all, sweet bait, willow rod) showing what the
-// day was worth.
+// Running it copies game/ and screenshots/ into the output directory
+// (MAKEFUN_OUTPUT_DIR, or --output <dir>, default /output) and writes
+// dossier.json there with the vendored make.fun dossier builder, under the
+// same caps the bounty scorer uses.
+//
+//   node main.ts --output out
+//   MAKEFUN_OUTPUT_DIR=out node main.ts
 
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildDossier, type DossierCaps } from './vendor/makefun-game.ts';
+import { buildDossier } from './vendor/makefun-game.ts';
 
-const here = fileURLToPath(new URL('.', import.meta.url));
-const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+const here: string = dirname(fileURLToPath(import.meta.url));
 
-if (!existsSync(join(here, 'game', 'index.html'))) {
-  process.stderr.write('first cast: game/index.html is missing\n');
+function outputDir(argv: string[]): string {
+  const flag: number = argv.indexOf('--output');
+  if (flag !== -1 && argv[flag + 1]) return resolve(argv[flag + 1]);
+  return process.env.MAKEFUN_OUTPUT_DIR || '/output';
+}
+
+const out: string = outputDir(process.argv.slice(2));
+const gameDir: string = join(here, 'game');
+const shotsDir: string = join(here, 'screenshots');
+
+if (!existsSync(join(gameDir, 'index.html'))) {
+  console.error('main.ts: game/index.html is missing — nothing to package.');
   process.exit(1);
 }
 
 mkdirSync(out, { recursive: true });
-cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
-mkdirSync(join(out, 'screenshots'), { recursive: true });
-if (existsSync(join(here, 'screenshots'))) {
-  cpSync(join(here, 'screenshots'), join(out, 'screenshots'), { recursive: true });
+cpSync(gameDir, join(out, 'game'), { recursive: true });
+if (existsSync(shotsDir)) {
+  cpSync(shotsDir, join(out, 'screenshots'), { recursive: true });
 }
 
-// The scorer's caps, as in the kit starter's main.ts.
-const caps: DossierCaps = {
+const dossier: string = buildDossier(out, {
   text_max_bytes: 163840,
   screenshots: { max: 4, max_bytes: 262144 },
   game_max_files: 993,
   game_max_bytes: 50331648,
   game_path_max_bytes: 1000,
-};
+});
+writeFileSync(join(out, 'dossier.json'), dossier);
 
-writeFileSync(join(out, 'dossier.json'), buildDossier(out, caps));
-process.stdout.write(`first cast: packed game/, screenshots/ and dossier.json into ${out} — tight lines\n`);
+console.log(
+  'First Cast packaged: game/ + screenshots/ + dossier.json (' +
+    Buffer.byteLength(dossier) + ' bytes) -> ' + out,
+);
