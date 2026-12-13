@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="First Cast — a dawn fishing game: twenty casts, one dock, a catch log and a dock shop.">
+<title>First Cast — a dawn fishing game</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="wrap">
+  <section id="stage">
+    <canvas id="lake" width="960" height="600" aria-label="First Cast fishing lake: dawn water, a dock, a rod and a bobber"></canvas>
+    <div id="overlay">
+      <h1>First Cast</h1>
+      <p class="tag">One dawn, one dock, twenty casts.<br>
+      Cast far, watch the bobber, strike on the bite,<br>
+      then reel the fish in without snapping the line.</p>
+      <button id="startBtn" type="button">Cast off at dawn</button>
+      <p class="keys">Hold <b>Space</b> / mouse to charge the cast, release to throw.<br>
+      Press again the instant the bobber dips. Hold to reel, ease off in the red.<br>
+      <b>P</b> pause · <b>R</b> new dawn · <b>M</b> sound</p>
+    </div>
+    <div id="toast" hidden role="status"></div>
+  </section>
+  <aside id="panel">
+    <header>
+      <h2>First Cast</h2>
+      <div id="hud">
+        <span id="hudCasts">Casts 20</span>
+        <span id="hudCoins">Coins 0</span>
+        <span id="hudCaught">Caught 0</span>
+      </div>
+      <div id="goal">Goal: earn 300 coins before the casts run out.</div>
+      <div id="meterWrap" hidden>
+        <label id="meterLabel" for="meter">Cast power</label>
+        <div id="meter"><div id="meterFill"></div><div id="meterZone"></div></div>
+      </div>
+      <div id="hint">Hold Space or the mouse to charge your cast.</div>
+      <div class="row">
+        <button id="pauseBtn" type="button">Pause (P)</button>
+        <button id="restartBtn" type="button">New dawn (R)</button>
+        <button id="soundBtn" type="button">Sound (M)</button>
+      </div>
+    </header>
+    <section id="logBox">
+      <h3>Catch log</h3>
+      <ul id="log"><li class="empty">Nothing yet — the water is waiting.</li></ul>
+      <div id="logTotal">Day's worth so far: 0 coins</div>
+    </section>
+    <section id="shopBox">
+      <h3>Dock shop</h3>
+      <button id="sellBtn" type="button">Sell all fish</button>
+      <button id="baitBtn" type="button">Sweet bait — 40c (rarer fish)</button>
+      <button id="rodBtn" type="button">Willow rod — 90c (stronger line)</button>
+      <p id="shopNote">Sell your catch, then spend coins on bait and a stronger rod. Farther casts reach deeper, richer water.</p>
+    </section>
+  </aside>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
